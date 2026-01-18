@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赤马年，属于你的话</title>
+    <style>
+        :root {
+            --cny-red: #d32f2f;
+            --cny-dark-red: #8b0000;
+            --cny-yellow: #ffdf00;
+            --cny-gold: #f9a825;
+            --text-red: #b71c1c;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "STKaiti", "Microsoft YaHei", serif;
+            /* Festive red background with a subtle radial gradient */
+            background: radial-gradient(circle, var(--cny-red) 20%, var(--cny-dark-red) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--cny-yellow);
+            overflow-x: hidden;
+        }
+
+        /* Decorative Background Pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.1;
+            z-index: -1;
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 2.5rem;
+            color: var(--cny-yellow);
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.2);
+            border-bottom: 3px double var(--cny-yellow);
+            padding-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            width: 90%;
+            margin-bottom: 50px;
+        }
+
+        .box {
+            aspect-ratio: 1 / 1;
+            background-color: var(--cny-yellow);
+            color: var(--text-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 6px 0px var(--cny-gold), 0 10px 15px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            border: 2px solid var(--cny-gold);
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 11px 0px var(--cny-gold), 0 15px 20px rgba(0,0,0,0.4);
+            background-color: #fff176;
+        }
+
+        .box:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px var(--cny-gold);
+        }
+
+        .box.disabled {
+            filter: grayscale(0.8);
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Result Overlay */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .fortune-card {
+            background-color: #fffaf0;
+            color: var(--text-red);
+            padding: 50px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            border: 8px double var(--cny-gold);
+            position: relative;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .fortune-card h2 {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .quote-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .close-btn {
+            background-color: var(--cny-red);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background-color: var(--cny-dark-red);
+        }
+
+        @media (max-width: 450px) {
+            h1 { font-size: 1.8rem; }
+            .grid-container { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+            .box { font-size: 1.4rem; }
+            .quote-text { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>赤马年，属于你的话</h1>
+    <p class="subtitle">🧧 点击一个数字，领取你的新年寄语 🧧</p>
+
+    <div class="grid-container" id="fortuneGrid">
+        </div>
+
+    <div id="overlay">
+        <div class="fortune-card">
+            <h2>恭喜发财 · 万事如意</h2>
+            <div id="quoteDisplay" class="quote-text"></div>
+            <button class="close-btn" onclick="closeFortune()">收下祝福</button>
+        </div>
+    </div>
+
+    <script>
+        const fortunes = [
+            "不问你准备好没有，只看你敢不敢动。",
+            "跑慢没关系，别停。",
+            "赤马年，是行动者的主场",
+            "心稳了，路自然会出现。",
+            "危险的不是失败，是原地踏步。",
+            "安住当下，是对抗焦虑最有效的方式。",
+            "只要你肯努力，老天不会亏待你。",
+            "机会永源是属于先跑的人。",
+            "目标要大，心要稳，手要快。",
+            "三心二意，不如一心一意。",
+            "风大时，低头走路也是智慧。",
+            "马年别高估自己、低估风险。",
+            "能管好钱的人，才能跑得远。",
+            "今年的种种经历是让你成长的资粮。",
+            "跑慢没关系，别停。",
+            "心专注于幸运事务，好运自然会被吸引来",
+            "随喜别人做得好的地方，今年会变得好过些",
+            "你不需要向任何人证明你的进度，只需和自己证明",
+            "成功是无数次的尝试后得到的结果",
+            "广结善缘，你的心愿就会达成了"
+        ];
+
+        let hasClicked = false;
+        const grid = document.getElementById('fortuneGrid');
+        const overlay = document.getElementById('overlay');
+        const quoteDisplay = document.getElementById('quoteDisplay');
+
+        // Initialize the 20 boxes
+        for (let i = 1; i <= 20; i++) {
+            const box = document.createElement('div');
+            box.className = 'box';
+            box.innerText = i;
+            box.onclick = () => showFortune(i - 1);
+            grid.appendChild(box);
+        }
+
+        function showFortune(index) {
+            if (hasClicked) return; // Prevent multiple clicks
+
+            hasClicked = true;
+            quoteDisplay.innerText = fortunes[index];
+            overlay.style.display = 'flex';
+
+            // Disable all boxes visually
+            const allBoxes = document.querySelectorAll('.box');
+            allBoxes.forEach(b => b.classList.add('disabled'));
+        }
+
+        function closeFortune() {
+            overlay.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
